@@ -19,9 +19,9 @@ MAX_TECHNICAL_RETRIES = 2  # NFR-07
 MAX_CORRECTIONS = 1  # FR-08
 
 
+# Pflichtfelder müssen im Ergebnis vorhanden sein, dürfen aber null sein.
+# Bewusst kein Docstring: Er würde als "description" im Schema an das LLM gehen.
 class InvoiceFields(BaseModel):
-    """Pflichtfelder müssen im Ergebnis vorhanden sein, dürfen aber null sein."""
-
     model_config = ConfigDict(extra="forbid")
 
     invoice_number: str | None
