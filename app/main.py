@@ -1,8 +1,11 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
+from app.auth import require_api_key
 from app.db import init_db
+from app.errors import ApiError, api_error_handler
+from app.models import ApiKey
 
 
 @asynccontextmanager
@@ -22,3 +25,10 @@ app = FastAPI(
 @app.get("/v1/health", tags=["system"])
 def health() -> dict:
     return {"status": "ok"}
+
+app.add_exception_handler(ApiError, api_error_handler)
+
+
+@app.get("/v1/whoami", tags=["system"])
+def whoami(api_key: ApiKey = Depends(require_api_key)) -> dict:
+    return {"key_id": api_key.id, "label": api_key.label}
