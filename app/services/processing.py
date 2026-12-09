@@ -2,8 +2,14 @@
 
 import logging
 import time
+from datetime import timedelta, timezone
+
+from celery.exceptions import SoftTimeLimitExceeded
+from sqlalchemy import update
+from sqlalchemy.orm import Session
 
 from app import storage
+from app.config import get_settings
 from app.db import SessionLocal
 from app.llm.base import LLMClient
 from app.models import Document, ExtractionResult, Job, JobStatus, utcnow
@@ -42,6 +48,10 @@ def run_job(job_id: str, llm: LLMClient) -> None:
     try:
         text = extract_text(storage.load(file_path))
         extraction = extract_invoice(text, llm)
+    except SoftTimeLimitExceeded:
+        logger.warning("job failed job_id=%s code=timeout", job_id)
+        _finish(job_id, JobStatus.FAILED, "timeout")
+        return
     except ExtractionError as exc:
         logger.warning("job failed job_id=%s code=%s", job_id, exc.code)
         _finish(job_id, JobStatus.FAILED, exc.code)
@@ -56,6 +66,10 @@ def run_job(job_id: str, llm: LLMClient) -> None:
         if document is None:
             # Während der Verarbeitung gelöscht (US-11 AK3): Ergebnis verwerfen.
             logger.info("result discarded, document deleted job_id=%s", job_id)
+            return
+        if document.job.status != JobStatus.PROCESSING:
+            # Inzwischen als timeout markiert: kein spätes Ergebnis mehr annehmen.
+            logger.info("result discarded, job status=%s job_id=%s", document.job.status, job_id)
             return
         session.add(
             ExtractionResult(
@@ -72,3 +86,34 @@ def run_job(job_id: str, llm: LLMClient) -> None:
         session.commit()
 
     logger.info("job done job_id=%s duration_s=%.1f warnings=%s", job_id, time.monotonic() - started, extraction.warnings)
+
+
+def _as_utc(value):
+    # SQLite liefert Zeitstempel ohne Zeitzone zurück, PostgreSQL mit.
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+
+
+def expire_if_stale(session: Session, job: Job) -> None:
+    """Markiert einen hängenden Job als timeout, z. B. nach einem Worker-Absturz (US-03 AK3)."""
+    if job.status != JobStatus.PROCESSING or job.started_at is None:
+        return
+    limit = timedelta(seconds=get_settings().job_timeout_seconds)
+    if utcnow() - _as_utc(job.started_at) > limit:
+        job.status = JobStatus.FAILED
+        job.error_code = "timeout"
+        job.finished_at = utcnow()
+        session.commit()
+        logger.warning("job expired job_id=%s code=timeout", job.id)
+
+
+def expire_stale_jobs() -> int:
+    """Wird beim Start des Workers aufgerufen und räumt alle hängenden Jobs auf."""
+    cutoff = utcnow() - timedelta(seconds=get_settings().job_timeout_seconds)
+    with SessionLocal() as session:
+        result = session.execute(
+            update(Job)
+            .where(Job.status == JobStatus.PROCESSING, Job.started_at < cutoff)
+            .values(status=JobStatus.FAILED, error_code="timeout", finished_at=utcnow())
+        )
+        session.commit()
+        return result.rowcount

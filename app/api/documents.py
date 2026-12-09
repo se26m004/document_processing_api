@@ -16,6 +16,7 @@ from app.queue import get_enqueuer
 from app.schemas import ResultResponse, UploadResponse
 from app.services.job_errors import message_for
 from app.services.pdf import validate_pdf
+from app.services.processing import expire_if_stale
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1/documents", tags=["documents"])
@@ -91,6 +92,7 @@ def get_result(
 ) -> ResultResponse:
     document = _get_own_document(session, document_id, api_key)
     job = document.job
+    expire_if_stale(session, job)
     if job.status == JobStatus.FAILED:
         raise ApiError(409, job.error_code, message_for(job.error_code), status=job.status)
     if job.status != JobStatus.DONE or document.result is None:
