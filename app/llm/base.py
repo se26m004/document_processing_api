@@ -5,6 +5,10 @@ class LLMUnavailableError(Exception):
     """Technischer Fehler beim LLM-Anbieter (Netzwerk, 5xx, Rate Limit, Timeout)."""
 
 
+class LLMRefusedError(Exception):
+    """Das Modell hat die Anfrage abgelehnt (stop_reason "refusal")."""
+
+
 class LLMClient(ABC):
     """Schnittstelle zum LLM-Anbieter. Der Rest der Anwendung kennt nur diese Klasse."""
 
