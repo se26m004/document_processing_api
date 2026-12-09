@@ -46,3 +46,9 @@ venv/
 coverage/
 .coverage
 htmlcov/
+
+# Lokale Entwicklungsdatenbank
+*.db
+
+# Erzeugte Beispiel-PDFs
+samples/
