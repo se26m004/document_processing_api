@@ -5,7 +5,7 @@ from fastapi import Depends, FastAPI
 from app.api import documents, jobs
 from app.auth import require_api_key
 from app.db import init_db
-from app.errors import ApiError, api_error_handler
+from app.errors import register_error_handlers
 from app.models import ApiKey
 
 
@@ -27,7 +27,7 @@ app = FastAPI(
 def health() -> dict:
     return {"status": "ok"}
 
-app.add_exception_handler(ApiError, api_error_handler)
+register_error_handlers(app)
 app.include_router(documents.router)
 app.include_router(jobs.router)
 
