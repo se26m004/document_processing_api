@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
 
+from app.api import documents
 from app.auth import require_api_key
 from app.db import init_db
 from app.errors import ApiError, api_error_handler
@@ -27,6 +28,7 @@ def health() -> dict:
     return {"status": "ok"}
 
 app.add_exception_handler(ApiError, api_error_handler)
+app.include_router(documents.router)
 
 
 @app.get("/v1/whoami", tags=["system"])
