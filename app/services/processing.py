@@ -14,7 +14,7 @@ from app.db import SessionLocal
 from app.llm.base import LLMClient
 from app.models import Document, ExtractionResult, Job, JobStatus, utcnow
 from app.services.extraction import SCHEMA_VERSION, ExtractionError, extract_invoice
-from app.services.pdf import extract_text
+from app.services.pdf import DocumentError, extract_text
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +52,7 @@ def run_job(job_id: str, llm: LLMClient) -> None:
         logger.warning("job failed job_id=%s code=timeout", job_id)
         _finish(job_id, JobStatus.FAILED, "timeout")
         return
-    except ExtractionError as exc:
+    except (ExtractionError, DocumentError) as exc:
         logger.warning("job failed job_id=%s code=%s", job_id, exc.code)
         _finish(job_id, JobStatus.FAILED, exc.code)
         return

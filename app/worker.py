@@ -1,15 +1,15 @@
 import logging
 
 from celery import Celery
-from celery.signals import worker_ready
+from celery.signals import after_setup_logger, worker_ready
 
 from app.config import get_settings
 from app.db import init_db
 from app.llm.factory import get_llm_client
 from app.services.processing import expire_stale_jobs, run_job
 
+logger = logging.getLogger(__name__)
 settings = get_settings()
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
 celery_app = Celery("document_processing", broker=settings.redis_url)
 celery_app.conf.update(
@@ -21,16 +21,20 @@ celery_app.conf.update(
     task_time_limit=settings.job_timeout_seconds + 30,  # harte Grenze, falls der Task nicht reagiert
 )
 
-init_db()
+
+@after_setup_logger.connect
+def _app_log_level(logger, **_) -> None:
+    logging.getLogger("app").setLevel(logging.INFO)
+
+
+@worker_ready.connect
+def _on_worker_ready(**_) -> None:
+    init_db()
+    expired = expire_stale_jobs()
+    if expired:
+        logger.warning("expired %d stale jobs on startup", expired)
 
 
 @celery_app.task(name="process_document")
 def process_document(job_id: str) -> None:
     run_job(job_id, get_llm_client())
-
-
-@worker_ready.connect
-def _cleanup_on_start(**_) -> None:
-    expired = expire_stale_jobs()
-    if expired:
-        logging.getLogger(__name__).warning("expired %d stale jobs on startup", expired)
