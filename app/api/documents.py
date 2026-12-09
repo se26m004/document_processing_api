@@ -1,5 +1,6 @@
 import hashlib
 import logging
+from collections.abc import Callable
 
 from fastapi import APIRouter, Depends, File, UploadFile
 from sqlalchemy.orm import Session
@@ -10,6 +11,7 @@ from app.config import get_settings
 from app.db import get_session
 from app.errors import ApiError
 from app.models import ApiKey, Document, Job
+from app.queue import get_enqueuer
 from app.schemas import UploadResponse
 from app.services.pdf import validate_pdf
 
@@ -33,6 +35,7 @@ async def upload_document(
     file: UploadFile | None = File(None, description="PDF-Datei (max. 10 MB, max. 5 Seiten)"),
     api_key: ApiKey = Depends(require_api_key),
     session: Session = Depends(get_session),
+    enqueue: Callable[[str], None] = Depends(get_enqueuer),
 ) -> UploadResponse:
     settings = get_settings()
     if file is None:
@@ -54,6 +57,15 @@ async def upload_document(
     job = Job(document_id=document.id)
     session.add(job)
     session.commit()
+
+    try:
+        enqueue(job.id)
+    except Exception as exc:
+        logger.error("enqueue failed job_id=%s", job.id)
+        storage.delete(document.file_path)
+        session.delete(document)
+        session.commit()
+        raise ApiError(503, "queue_unavailable", "The processing queue is not reachable, please retry.") from exc
 
     logger.info("document uploaded document_id=%s job_id=%s pages=%d", document.id, job.id, page_count)
     return UploadResponse(document_id=document.id, job_id=job.id, status=job.status)
