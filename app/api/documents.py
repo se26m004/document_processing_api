@@ -2,7 +2,8 @@ import hashlib
 import logging
 from collections.abc import Callable
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, Response, UploadFile
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import storage
@@ -10,9 +11,10 @@ from app.auth import require_api_key
 from app.config import get_settings
 from app.db import get_session
 from app.errors import ApiError
-from app.models import ApiKey, Document, Job
+from app.models import ApiKey, Document, Job, JobStatus
 from app.queue import get_enqueuer
-from app.schemas import UploadResponse
+from app.schemas import ResultResponse, UploadResponse
+from app.services.job_errors import message_for
 from app.services.pdf import validate_pdf
 
 logger = logging.getLogger(__name__)
@@ -69,3 +71,52 @@ async def upload_document(
 
     logger.info("document uploaded document_id=%s job_id=%s pages=%d", document.id, job.id, page_count)
     return UploadResponse(document_id=document.id, job_id=job.id, status=job.status)
+
+
+def _get_own_document(session: Session, document_id: str, api_key: ApiKey) -> Document:
+    """Fremde und unbekannte IDs liefern gleichermaßen 404 (US-10 AK2)."""
+    document = session.scalar(
+        select(Document).where(Document.id == document_id, Document.owner_api_key_id == api_key.id)
+    )
+    if document is None:
+        raise ApiError(404, "not_found", "Document not found.")
+    return document
+
+
+@router.get("/{document_id}/result", response_model=ResultResponse)
+def get_result(
+    document_id: str,
+    api_key: ApiKey = Depends(require_api_key),
+    session: Session = Depends(get_session),
+) -> ResultResponse:
+    document = _get_own_document(session, document_id, api_key)
+    job = document.job
+    if job.status == JobStatus.FAILED:
+        raise ApiError(409, job.error_code, message_for(job.error_code), status=job.status)
+    if job.status != JobStatus.DONE or document.result is None:
+        raise ApiError(409, "result_not_ready", "The document has not been processed yet.", status=job.status)
+
+    result = document.result
+    return ResultResponse(
+        document_id=document.id,
+        document_type=result.document_type,
+        schema_version=result.schema_version,
+        model_version=result.model_version,
+        fields=result.fields,
+        warnings=result.warnings,
+    )
+
+
+@router.delete("/{document_id}", status_code=204)
+def delete_document(
+    document_id: str,
+    api_key: ApiKey = Depends(require_api_key),
+    session: Session = Depends(get_session),
+) -> Response:
+    document = _get_own_document(session, document_id, api_key)
+    file_path = document.file_path
+    session.delete(document)  # löscht Job und Ergebnis mit (cascade)
+    session.commit()
+    storage.delete(file_path)
+    logger.info("document deleted document_id=%s", document_id)
+    return Response(status_code=204)
