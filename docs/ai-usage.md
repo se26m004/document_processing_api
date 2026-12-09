@@ -97,9 +97,9 @@ Beobachtung zur Qualität von A3: Die Befunde waren überwiegend konkret und bel
 |---|---|
 | Claude Code (Claude Opus 5.5) | Implementierung in einzelnen Schritten, Fehleranalyse, Refactoring, Tests |
 
-Die Implementierung ist **nicht** mit einem einzigen Prompt entstanden. Grundlage war ein Plan mit 14 Schritten (Gerüst → Datenmodell → Auth → Upload → Extraktion → Worker → Endpunkte → Fehlerformat → Timeout → Refactoring → Tests → Demo → Doku). Für jeden Schritt galt:
+Die Implementierung ist **nicht** mit einem einzigen Prompt entstanden. Ausgehend von der Aufgabenstellung der Phase wurde zuerst ein Plan mit 14 Schritten erstellt (Gerüst → Datenmodell → Auth → Upload → Extraktion → Worker → Endpunkte → Fehlerformat → Timeout → Refactoring → Tests → Demo → Doku), den die KI anschließend Schritt für Schritt abgearbeitet hat. Für jeden Schritt galt:
 
-1. Auftrag an die KI mit Verweis auf die konkreten Anforderungen (Story, Akzeptanzkriterien, Architekturabschnitt).
+1. Schrittziel mit Verweis auf die konkreten Anforderungen (Story, Akzeptanzkriterien, Architekturabschnitt).
 2. Ergebnis **sofort ausführen**: Endpunkt aufrufen, Fehlerfälle durchspielen, später im Docker-Stack mit PostgreSQL und Redis.
 3. Review gegen Anforderungen, Sicherheit und Abhängigkeiten. Befunde werden behoben, bevor der nächste Schritt beginnt.
 4. Ein Commit je Schritt. Der Verlauf ist mit `git log` nachvollziehbar; die Hashes unten verweisen darauf.
@@ -115,11 +115,13 @@ Die Implementierung ist **nicht** mit einem einzigen Prompt entstanden. Grundlag
 | P3-A5 | Refactoring in eine Service-Schicht | Refactoring | `65401d2` |
 | P3-A6 | Tests aus den Akzeptanzkriterien, inkl. Prüfung eines zu schwachen Tests | Testgenerierung + Review | `86c1746` |
 
-### P3.3 Ausgewählte Prompts und Ergebnisse
+### P3.3 Ausgewählte Schritte und Ergebnisse
+
+Die zitierten Schrittziele sind sinngemäß aus dem Implementierungsplan wiedergegeben, keine wörtlich eingegebenen Prompts. Wörtlich übernommen sind Code-Auszüge, Fehlermeldungen und Messwerte.
 
 #### P3-A1 – Upload-Endpunkt (Generierung)
 
-**Auftrag:**
+**Schrittziel (sinngemäß, aus dem Implementierungsplan):**
 
 > Implementiere `POST /v1/documents` nach US-01 AK1–AK6 aus `docs/requirements.md`: PDF ≤ 10 MB, Erkennung über Magic Bytes, `unreadable_document` bei beschädigten/verschlüsselten PDFs, `no_text_layer`, `too_many_pages` ab 6 Seiten, 400 bei fehlendem Feld. Fehlerformat wie in `docs/architecture.md` 6.2. Datei unter der generierten ID speichern, nicht unter dem Upload-Namen.
 
@@ -127,7 +129,7 @@ Die Implementierung ist **nicht** mit einem einzigen Prompt entstanden. Grundlag
 
 #### P3-A2 – Rechnungsextraktion in drei Iterationen
 
-**Iteration 1 – Auftrag:**
+**Iteration 1 – Schrittziel (sinngemäß, aus dem Implementierungsplan):**
 
 > Schreibe `extract_invoice(text, llm)`: ruft das LLM mit dem JSON-Schema der Rechnung auf, validiert die Antwort mit Pydantic und prüft Netto + Steuer = Brutto (`sum_mismatch`). Das LLM liegt hinter einer Schnittstelle, damit Tests ohne API-Key laufen.
 
@@ -152,7 +154,7 @@ Der Normalfall (Beispielrechnung) funktionierte. Das Review mit gezielten Randf�
 | 3 | Kein Korrekturversuch, keine Wiederholung | Ungültige Antwort → unbehandelte `ValidationError` (FR-08, NFR-07 nicht erfüllt) |
 | 4 | Dokumenttext ungeschützt als Prompt, keine Regel gegen erfundene Werte | NFR-14, US-04 AK3 |
 
-**Iteration 2 – Auftrag:**
+**Iteration 2 – Schrittziel (sinngemäß):**
 
 > Behebe die vier Befunde: Summenprüfung mit Decimal und Toleranz 0,01, nur wenn alle drei Beträge nicht None sind. Ein Korrekturversuch mit der Fehlerliste (ohne Dokumentinhalt im Log), danach `extraction_invalid`. Technische Fehler bis zu 2× wiederholen, danach `llm_unavailable`. Dokumenttext zwischen `<document>`-Tags, im System-Prompt als Daten kennzeichnen, fehlende Werte als null.
 
@@ -183,7 +185,7 @@ File ".../kombu/transport/redis.py", line 119, in <module>
 ModuleNotFoundError: No module named 'packaging'
 ```
 
-**Auftrag:**
+**Schrittziel (sinngemäß, aus dem Implementierungsplan):**
 
 > Analysiere den Traceback. Warum fehlt das Modul nur im Container, und was ist die Ursache – nicht nur das Symptom?
 
@@ -191,7 +193,7 @@ ModuleNotFoundError: No module named 'packaging'
 
 #### P3-A4 – Sicherheitsreview: Größenlimit
 
-**Auftrag:**
+**Schrittziel (sinngemäß, aus dem Implementierungsplan):**
 
 > Prüfe, ob das 10-MB-Limit tatsächlich greift, bevor die Datei angenommen wird – auch ohne gültigen API-Key.
 
@@ -201,7 +203,7 @@ Lösung: eine Middleware prüft `Content-Length` vor dem Lesen und antwortet sof
 
 #### P3-A5 – Refactoring
 
-**Auftrag:**
+**Schrittziel (sinngemäß, aus dem Implementierungsplan):**
 
 > Refaktoriere ohne Verhaltensänderung: (1) `services/pdf.py` soll keine HTTP-Fehler werfen, (2) Upload- und Löschlogik und die doppelte Besitzer-Abfrage aus den Routern in eine Service-Schicht, (3) Logging nicht als Nebeneffekt eines Imports konfigurieren.
 
@@ -214,7 +216,7 @@ Die Verhaltensgleichheit wurde mit dem vollständigen curl-Durchlauf und allen F
 
 #### P3-A6 – Tests und ein zu schwacher Test
 
-**Auftrag:**
+**Schrittziel (sinngemäß, aus dem Implementierungsplan):**
 
 > Schreibe pytest-Tests mit gemocktem LLM, die die Akzeptanzkriterien der sechs Must-Stories abdecken. Kein Test darf einen echten API-Aufruf machen.
 
@@ -237,7 +239,7 @@ Die Verhaltensgleichheit wurde mit dem vollständigen curl-Durchlauf und allen F
 
 Jede Bibliothek wurde vor der Aufnahme geprüft, ob sie durch die Architektur gedeckt ist und ob es ohne sie ginge:
 
-- Laufzeit: 11 Pakete, alle gepinnt; jedes entspricht einem Baustein aus `architecture.md` (FastAPI/uvicorn/python-multipart, Pydantic/pydantic-settings, SQLAlchemy/psycopg, Celery/redis, pypdf, anthropic).
+- Laufzeit: 11 direkte Abhängigkeiten, alle gepinnt; jedes entspricht einem Baustein aus `architecture.md` (FastAPI/uvicorn/python-multipart, Pydantic/pydantic-settings, SQLAlchemy/psycopg, Celery/redis, pypdf, anthropic).
 - Bewusst **nicht** aufgenommen: eine PDF-Bibliothek zum Erzeugen von Test-PDFs (das kleine Skript `scripts/make_sample_invoice.py` reicht), Alembic (Schema im MVP stabil), ein separates Logging- oder Retry-Paket.
 - Der naheliegende Fix, `packaging` einzeln nachzuinstallieren, wurde verworfen; stattdessen wird das vorgesehene Extra `celery[redis]` verwendet (P3-A3).
 

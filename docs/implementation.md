@@ -14,7 +14,7 @@ Umgesetzt ist der MVP aus [`mvp.md`](mvp.md) auf Basis der Architektur aus [`arc
 | PDF | pypdf | Seitenzahl, Verschlüsselung, Textextraktion |
 | LLM | Anthropic SDK hinter eigener Schnittstelle | Extraktion der Rechnungsfelder als JSON |
 
-Laufzeit-Abhängigkeiten: 11 Pakete, alle gepinnt in `requirements.txt`. Für Tests kommen nur `pytest` und `httpx` dazu.
+Laufzeit: 11 direkte Abhängigkeiten, alle gepinnt in `requirements.txt`. Für Tests kommen nur `pytest` und `httpx` dazu.
 
 ## 2. Ablauf einer Anfrage
 
@@ -116,7 +116,7 @@ Die Router übersetzen nur zwischen HTTP und Service-Funktionen. Die Fachlogik (
 | – | Zusätzlich `Document.page_count`, `Job.created_at` | Seitenzahl wird beim Upload ohnehin ermittelt; Erstellzeit für Nachvollziehbarkeit |
 | Migrationen nicht festgelegt | `create_all()` beim Start | Schema ist im MVP stabil; vor einer Änderung am Schema wird Alembic eingeführt |
 | NFR-14: Temperature 0 | Nicht gesetzt | Laut Anbieter-Dokumentation lehnt das eingesetzte Modell `temperature` mit einem Fehler ab. Stabilität kommt über das JSON-Schema und die Validierung |
-| NFR-14: LLM-Timeout 20 s | 60 s, über `LLM_TIMEOUT_SECONDS` einstellbar | 20 s sind für ein Modell mit Reasoning knapp; der Wert wird beim Messlauf (Phase 4) überprüft |
+| NFR-14: LLM-Timeout 20 s | 60 s, über `LLM_TIMEOUT_SECONDS` einstellbar | 20 s sind für ein Modell mit Reasoning knapp. Nachteil: Mit 60 s passen Korrekturversuch und Wiederholungen im ungünstigsten Fall nicht mehr in das Job-Limit von 120 s, der Job endet dann mit `timeout`. Der Wert wird beim Messlauf (Phase 4) festgelegt |
 | Extrahierter Text wird gespeichert (US-11 nennt ihn beim Löschen) | Text wird nicht gespeichert, nur im Worker im Speicher gehalten | Weniger personenbezogene Daten; beim Löschen bleibt nichts übrig |
 
 Zusätzliche Fehlercodes gegenüber dem API-Design: `411 length_required`, `503 queue_unavailable`, `llm_refused`, `internal_error`. Zusätzliche Endpunkte: `GET /v1/health` und `GET /v1/whoami` (Key prüfen ohne Upload).
