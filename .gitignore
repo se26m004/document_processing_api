@@ -49,3 +49,6 @@ htmlcov/
 
 # Lokale Entwicklungsdatenbank
 *.db
+
+# Erzeugte Beispiel-PDFs
+samples/
