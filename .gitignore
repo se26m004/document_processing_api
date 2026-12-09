@@ -46,3 +46,6 @@ venv/
 coverage/
 .coverage
 htmlcov/
+
+# Lokale Entwicklungsdatenbank
+*.db
