@@ -4,8 +4,10 @@ from fastapi import Depends, FastAPI
 
 from app.api import documents, jobs
 from app.auth import require_api_key
+from app.config import get_settings
 from app.db import init_db
 from app.errors import register_error_handlers
+from app.middleware import UploadSizeLimitMiddleware
 from app.models import ApiKey
 
 
@@ -28,6 +30,7 @@ def health() -> dict:
     return {"status": "ok"}
 
 register_error_handlers(app)
+app.add_middleware(UploadSizeLimitMiddleware, max_bytes=get_settings().max_upload_bytes)
 app.include_router(documents.router)
 app.include_router(jobs.router)
 
