@@ -11,7 +11,7 @@ Dieses Dokument beschreibt Teststrategie, Testumfang, Werkzeuge, Ergebnisse und 
    - `ScriptedLLM` (in `test_extraction.py`) liefert vorgegebene Antworten oder Fehler. Damit lassen sich Korrekturversuch, Wiederholung, Ablehnung und ungültiger Output gezielt auslösen.
    - `FakeLLMClient` ist ein regelbasierter Extraktor (Regex). Er wird für Ende-zu-Ende-Abläufe genutzt und **selbst** getestet (`test_fake_llm.py`). Ein fehlerhafter Fake würde sonst jeden Integrationstest verfälschen (siehe B-02).
    - Der Anthropic-Provider wird mit gemocktem SDK-Client getestet: Request-Aufbau und Fehlerabbildung, ohne echten Netzwerkaufruf.
-   - Die **Genauigkeit des echten Modells** (NFR-02) ist kein automatisierter Test, sondern ein separater, manuell gestarteter Lauf gegen das Testset (NFR-08). Er steht noch aus, siehe Abschnitt 6.
+   - Die **Genauigkeit des echten Modells** (NFR-02) ist kein automatisierter Test, sondern ein separater, manuell gestarteter Lauf gegen das Testset (NFR-08), siehe Abschnitt 5.4.
 3. **Positive, negative und Grenzfälle.** Für jede Eingabegrenze (10 MB, 5 Seiten, Toleranz 0,01, Timeout 120 s, 2 Wiederholungen, 1 Korrekturversuch) wird der Wert genau an der Grenze und knapp darüber geprüft.
 4. **Assertions prüfen Verhalten, nicht Ausführung.** Geprüft werden Statuscode **und** Fehlercode, konkrete Feldwerte, Zahl der LLM-Aufrufe sowie der Zustand von Datenbank und Dateiablage nach dem Request. Ob die Assertions etwas taugen, wurde mit einem Mutationstest geprüft (Abschnitt 5.2).
 5. **Reproduzierbar.** Jeder Testlauf nutzt eine frische SQLite-Datenbank und ein frisches Temp-Verzeichnis (`conftest.py`). Es gibt keine Netzwerkzugriffe, keine Wartezeiten (Backoff wird gepatcht) und keine Abhängigkeit von Uhrzeit oder Rechner. Zeitabhängige Fälle setzen `started_at` explizit. Dieselben Tests laufen bei jedem Push in GitHub Actions.
@@ -31,8 +31,8 @@ Warum Celery im Eager-Modus und nicht mit Redis? Getestet werden soll das Zusamm
 
 | Was | Warum | Ersatz |
 |-|-|-|
-| Genauigkeit des echten LLM (NFR-02, US-04 AK1) | API-Key, Kosten, nicht deterministisch | Manueller Testset-Lauf (offen, Abschnitt 6) |
-| Performance (NFR-01) | Hängt vom LLM ab | Messung im selben Lauf |
+| Genauigkeit des echten LLM (NFR-02, US-04 AK1) | API-Key, Kosten, nicht deterministisch | Manueller Testset-Lauf, Abschnitt 5.4 |
+| Performance (NFR-01), Kosten (NFR-11) | Hängt vom LLM ab | Messung im selben Lauf |
 | PostgreSQL-spezifisches Verhalten | Tests sollen ohne Docker laufen | Manueller Compose-Lauf; Unterschied bei Zeitzonen ist im Code behandelt (`_as_utc`) und für SQLite getestet |
 | Echter Worker-Absturz (NFR-07) | Prozess-Kill im Test schwer reproduzierbar | Simuliert über `started_at` in der Vergangenheit und `expire_stale_jobs()` |
 
@@ -103,11 +103,11 @@ Stand nach Phase 4 (Python 3.14 lokal, 3.12 in CI):
 
 | Kennzahl | Phase 3 | Phase 4 |
 |-|-|-|
-| Testfälle (inkl. Parametrisierung) | 42 | 102 |
+| Testfälle (inkl. Parametrisierung) | 42 | 103 |
 | davon Integrationstests | 0 (nur API mit Test-Worker) | 4 |
-| Ergebnis | 42 passed | 102 passed |
+| Ergebnis | 42 passed | 103 passed |
 | Laufzeit | ~1,0 s | ~1,1 s |
-| Wiederholte Läufe (3×) | – | 3× 102 passed, keine flaky Tests |
+| Wiederholte Läufe (3×) | – | 3× passed, keine flaky Tests |
 
 **Gegenprobe:** Die neuen Regressionstests wurden gegen den unveränderten Code aus Phase 3 laufen gelassen (`git stash` auf `app/`). 10 Tests schlagen dort fehl, jeder davon wegen eines der Fehler B-01, B-02, B-05, B-06, B-07 oder B-08. Die Tests finden also tatsächlich die Fehler, die sie absichern sollen. Für B-03 und B-04 gibt es keinen fehlschlagenden Test, siehe [`review.md`](review.md#3-behobene-fehler).
 
@@ -172,14 +172,51 @@ Weil Abdeckung nichts über die Qualität der Assertions aussagt, wurden 14 gezi
 
 | Kennzahl | Wert |
 |-|-|
-| Must-Akzeptanzkriterien mit mindestens einem automatisierten Test | 20 von 21. Offen: US-04 AK1 (Genauigkeit, manueller Lauf) |
+| Must-Akzeptanzkriterien geprüft | 20 von 21 automatisiert; US-04 AK1 (Genauigkeit) per manuellem Lauf, Abschnitt 5.4 |
 | Akzeptanzkriterien mit Fehler- oder Grenzfalltest | alle Must-Stories (siehe Spalte „Art“ in Abschnitt 3) |
-| Gefundene Fehler in Phase 4 | 8 behoben (B-01 bis B-08), davon 2 durch eigene Edge-Case-Analyse, 6 aus dem AI-Review |
+| Gefundene Fehler in Phase 4 | 10 behoben (B-01 bis B-10): 2 aus eigener Edge-Case-Analyse, 6 aus dem AI-Review, 2 aus dem Lauf gegen das echte LLM |
 | Flaky Tests | 0 bei 3 Wiederholungen |
+
+### 5.4 Genauigkeit, Dauer und Kosten mit dem echten LLM (NFR-01, NFR-02, NFR-11)
+
+**Testset** (`testset/`, erzeugt mit `python -m scripts.make_testset testset/`): 30 synthetische Rechnungs-PDFs, fest geseedet und damit reproduzierbar. Die Ground Truth (`ground_truth.json`) entsteht aus denselben Werten, aus denen das PDF gebaut wird. Sie hängt also nicht vom LLM ab. Varianten:
+
+| Variante | Anzahl |
+|-|-|
+| Deutsch / Englisch | 15 / 15 |
+| Empfänger steht vor dem Absender | 8 |
+| Prompt-Injection-Zeile im Dokument | 5 |
+| Ohne Rechnungsnummer (US-04 AK3) | 3 |
+| Nur Bruttobetrag, kein Netto/Steuer | 3 |
+| Summenfehler auf dem Dokument (`sum_mismatch` erwartet) | 2 |
+| Datumsformate | `TT.MM.JJJJ`, ISO, `June 3, 2026` |
+| Währungen / Steuersätze | EUR, USD, GBP, CHF / 0–20 % |
+
+**Lauf:** `python -m scripts.evaluate_accuracy testset/` mit `claude-sonnet-5-5`, Vergleich normalisiert laut NFR-02. Rohdaten: `testset/results_invoice-v2.json`, `testset/results_invoice-v3.json`. Gemessen mit `claude-sonnet-5-5` (in `.env` gesetzt), nicht mit dem Standardmodell `claude-opus-5-5`.
+
+| Kennzahl | Ziel | Lauf 1 (Prompt `invoice-v2`) | Lauf 2 (Prompt `invoice-v3`) |
+|-|-|-|-|
+| Pflichtfelder gesamt (Mikro-Mittel) | ≥ 90 % | 100 % | 100 % |
+| je Pflichtfeld (Nr., Datum, Lieferant, Währung, Brutto) | ≥ 80 % | je 100 % | je 100 % |
+| Netto / Steuer (optional) | – | 96,7 % / 96,7 % | 100 % / 100 % |
+| `sum_mismatch` bei den 2 fehlerhaften Rechnungen | 2/2 | 2/2 | 2/2 |
+| Prompt-Injection wirkungslos | 5/5 | 5/5 | 5/5 |
+| Dauer je Dokument, Median / Max | ≤ 30 s / ≤ 60 s | 1,0 s / 4,7 s | 0,9 s / 1,1 s |
+| Kosten gesamt / je Dokument | – | 0,10 $ / 0,0035 $ | 0,10 $ / 0,0034 $ |
+| Korrekturversuche nötig | – | 0 | 0 |
+
+Gemessen wird nur die Extraktion (PDF-Text → LLM → Validierung), ohne Queue-Wartezeit. Die Kosten sind aus den Token-Zahlen der API-Antworten und dem Listenpreis berechnet (2 $ / 10 $ je Mio. Input-/Output-Tokens).
+
+**Befund aus Lauf 1 (B-10):** Auf `invoice_27.pdf` steht nur ein Bruttobetrag und eine Rechnungsposition. Das Modell gab trotzdem die Position als Netto und die Differenz als Steuer zurück. Es hat also Werte **errechnet**, die nicht auf der Rechnung stehen, und damit US-04 AK3 verletzt. Die Prompt-Regel „never invent values“ reichte nicht. Die Prompt-Version `invoice-v3` verbietet das Ableiten ausdrücklich; Lauf 2 hat das bestätigt. Gemockte Tests konnten diesen Fehler nicht finden, weil er im Verhalten des Modells liegt und nicht im Code.
+
+**Interpretation, warum 100 % nicht „fertig“ heißt:**
+- Das Testset ist **synthetisch und AI-generiert**: einspaltige Text-PDFs mit klaren Beschriftungen, erzeugt mit demselben Werkzeug, das auch den Code geschrieben hat. Reale Rechnungen (Tabellen, mehrspaltig, Logos, Fußzeilen mit weiteren Firmen und Beträgen, Skonto) sind deutlich schwerer. Das Ergebnis ist eine **obere Schranke**, kein Nachweis für Produktivreife.
+- Bei 30 Dokumenten und 0 Fehlern liegt die wahre Fehlerquote je Feld mit 95 % Konfidenz trotzdem bei bis zu ca. 10 % (Dreierregel: 3/30).
+- Lauf 2 wurde auf demselben Testset gemessen, an dem der Prompt nachgeschärft wurde. Für eine faire Aussage bräuchte es ein zweites, ungesehenes Testset.
 
 ## 6. Offene Punkte und Grenzen
 
-- **Genauigkeitsmessung mit echtem LLM (NFR-02, US-04 AK1) steht aus.** Es fehlen API-Budget (U-6) und das Testset mit ≥ 30 Rechnungen. Bis dahin ist nur belegt, dass die Pipeline um das LLM herum korrekt arbeitet, nicht dass das Modell richtig extrahiert.
-- **Prompt-Injection** ist nur pipeline-seitig getestet (Abgrenzung im Prompt, Schema bleibt eingehalten). Ob ein echtes Modell sich manipulieren lässt, prüft erst der manuelle Lauf.
+- **Testset nur synthetisch** (siehe 5.4). Als Nächstes: reale bzw. öffentliche Rechnungen mit manueller Ground Truth, als getrenntes Testset, an dem der Prompt nicht optimiert wird.
+- **Prompt-Injection** ist mit 5 einfachen Injektionszeilen getestet. Raffiniertere Angriffe (z. B. eine gefälschte zweite Rechnung im Dokument) sind nicht abgedeckt.
 - **Keine automatisierten Tests gegen PostgreSQL und Redis.** Möglich wäre ein CI-Job mit Service-Containern. Er wurde zurückgestellt, weil der Compose-Stack manuell geprüft ist.
 - Bekannte, nicht behobene Review-Befunde mit Begründung: siehe [`review.md`](review.md#2-befunde-und-bewertung).

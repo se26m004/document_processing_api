@@ -114,7 +114,7 @@ def test_missing_invoice_number_is_null_not_invented():
 
 
 def test_model_and_prompt_version_are_recorded():
-    assert extract_invoice("text", ScriptedLLM(amounts(1, 1, 2))).model_version == "scripted+invoice-v2"
+    assert extract_invoice("text", ScriptedLLM(amounts(1, 1, 2))).model_version == "scripted+invoice-v3"
 
 
 @pytest.mark.parametrize("bad", ["NaN", "Infinity", "-Infinity"])

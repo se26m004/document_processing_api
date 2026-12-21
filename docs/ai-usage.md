@@ -263,6 +263,7 @@ Details: [`testing.md`](testing.md) (Strategie, Metriken) und [`review.md`](revi
 | P4-A2 | **Edge-Case-Analyse:** Extraktion und Fake-Provider gezielt mit ungewöhnlichen Eingaben ausführen | Claude Code (Hauptsitzung) | 2 Fehler gefunden (B-01, B-02) |
 | P4-A3 | **Systematisches Code-Review** in 5 Kategorien | Claude-Subagent (frische Sitzung, nur Lesezugriff) | 16 Befunde + 11 Testvorschläge, Bewertung in `review.md` |
 | P4-A4 | **Mutationstest** zur Prüfung der Assertions | Claude Code (Skript) | 2 von 14 Mutanten überlebten → 2 Tests ergänzt |
+| P4-A5 | **Testset-Generierung** (30 Rechnungen + Ground Truth) und Auswertungsskript | Claude Code | Lauf gegen Claude Sonnet 5.5: B-09, B-10 gefunden |
 
 ### P4.2 Fehlerhafte oder unvollständige KI-Ergebnisse
 
@@ -276,6 +277,8 @@ Details: [`testing.md`](testing.md) (Strategie, Metriken) und [`review.md`](revi
 | F6 | Generierter Test `test_non_numeric_content_length` mit `assert status in {400, 413}` | **Schwache Assertion:** übernahm das vorhandene Verhalten, statt das richtige (400) zu fordern | Eigenes Review der generierten Tests | Assertion verschärft → deckte B-06 auf, Code korrigiert (nicht der Test) |
 | F7 | Generierter Test für Queue-Ausfall prüfte „Ablage leer“ | **Falsche Annahme:** Das Verzeichnis wird von allen Tests geteilt, der Test schlug wegen anderer Tests fehl | Testlauf | Vorher-/Nachher-Vergleich der Dateien |
 | F8 | Generierter Test für verschlüsselte PDFs mit AES | Brauchte das nicht installierte Paket `cryptography`, wäre also nur auf manchen Rechnern lauffähig | Testlauf | RC4 (ohne Zusatzpaket) |
+| F10 | Prompt `invoice-v2` (Phase 3, AI-generiert): „Never guess or invent values“ | **Unvollständig:** Das Modell hielt Ausrechnen nicht für Erfinden (B-10) | Lauf gegen das echte LLM | Prompt `invoice-v3` |
+| F11 | Testset (P4-A5) | **Systematische Schwäche:** Dieselbe AI erzeugt Testdaten und Code; die Rechnungen sind sauberer als reale | Kritische Bewertung | Ergebnis als obere Schranke dokumentiert |
 | F9 | 413-Test aus Phase 3 | **Grün aus falschem Grund:** Die zweite Prüfung sprang ein, die Middleware war wirkungslos testbar | Mutationstest M-13 | Gezielter Test mit kleinem Body und großem Header |
 
 ### P4.3 Reflexion

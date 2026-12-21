@@ -47,7 +47,7 @@ def test_mvp_use_case_upload_status_result_delete(real_client, auth):
     InvoiceFields.model_validate(result["fields"])
     assert result["fields"]["invoice_number"] == "RE-2026-0042"
     assert result["fields"]["gross_amount"] == 119.0
-    assert result["model_version"] == "fake-regex-1+invoice-v2"
+    assert result["model_version"] == "fake-regex-1+invoice-v3"
     assert result["warnings"] == []
 
     assert real_client.delete(f"/v1/documents/{ids['document_id']}", headers=auth).status_code == 204

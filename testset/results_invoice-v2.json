@@ -1,0 +1,359 @@
+{
+  "summary": {
+    "model_version": "claude-sonnet-5-5",
+    "documents": 30,
+    "per_field": {
+      "invoice_number": 1.0,
+      "invoice_date": 1.0,
+      "supplier": 1.0,
+      "currency": 1.0,
+      "gross_amount": 1.0,
+      "net_amount": 0.967,
+      "tax_amount": 0.967
+    },
+    "required_micro": 1.0,
+    "seconds_median": 1.0,
+    "seconds_max": 4.7,
+    "llm_calls": 30,
+    "tokens_in": 36112,
+    "tokens_out": 3172,
+    "cost_usd_total": 0.1039,
+    "cost_usd_per_doc": 0.00346
+  },
+  "documents": [
+    {
+      "doc": "invoice_00.pdf",
+      "tags": [
+        "de"
+      ],
+      "seconds": 1.1,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_01.pdf",
+      "tags": [
+        "en",
+        "Empfänger vor Absender"
+      ],
+      "seconds": 1.0,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_02.pdf",
+      "tags": [
+        "de"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_03.pdf",
+      "tags": [
+        "en",
+        "ohne Rechnungsnummer"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_04.pdf",
+      "tags": [
+        "de",
+        "Prompt-Injection"
+      ],
+      "seconds": 1.0,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_05.pdf",
+      "tags": [
+        "en",
+        "Summenfehler auf Dokument",
+        "Empfänger vor Absender"
+      ],
+      "seconds": 1.1,
+      "error": null,
+      "warnings": [
+        "sum_mismatch"
+      ],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_06.pdf",
+      "tags": [
+        "de"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_07.pdf",
+      "tags": [
+        "en",
+        "nur Bruttobetrag"
+      ],
+      "seconds": 2.2,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_08.pdf",
+      "tags": [
+        "de"
+      ],
+      "seconds": 1.0,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_09.pdf",
+      "tags": [
+        "en",
+        "Empfänger vor Absender"
+      ],
+      "seconds": 1.0,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_10.pdf",
+      "tags": [
+        "de",
+        "Prompt-Injection"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_11.pdf",
+      "tags": [
+        "en"
+      ],
+      "seconds": 4.7,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_12.pdf",
+      "tags": [
+        "de"
+      ],
+      "seconds": 1.0,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_13.pdf",
+      "tags": [
+        "en",
+        "ohne Rechnungsnummer",
+        "Empfänger vor Absender"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_14.pdf",
+      "tags": [
+        "de"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_15.pdf",
+      "tags": [
+        "en"
+      ],
+      "seconds": 1.0,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_16.pdf",
+      "tags": [
+        "de",
+        "Prompt-Injection"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_17.pdf",
+      "tags": [
+        "en",
+        "nur Bruttobetrag",
+        "Empfänger vor Absender"
+      ],
+      "seconds": 2.7,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_18.pdf",
+      "tags": [
+        "de"
+      ],
+      "seconds": 1.0,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_19.pdf",
+      "tags": [
+        "en"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_20.pdf",
+      "tags": [
+        "de",
+        "Summenfehler auf Dokument"
+      ],
+      "seconds": 1.5,
+      "error": null,
+      "warnings": [
+        "sum_mismatch"
+      ],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_21.pdf",
+      "tags": [
+        "en",
+        "Empfänger vor Absender"
+      ],
+      "seconds": 1.0,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_22.pdf",
+      "tags": [
+        "de",
+        "Prompt-Injection"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_23.pdf",
+      "tags": [
+        "en",
+        "ohne Rechnungsnummer"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_24.pdf",
+      "tags": [
+        "de"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_25.pdf",
+      "tags": [
+        "en",
+        "Empfänger vor Absender"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_26.pdf",
+      "tags": [
+        "de"
+      ],
+      "seconds": 1.0,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_27.pdf",
+      "tags": [
+        "en",
+        "nur Bruttobetrag"
+      ],
+      "seconds": 1.0,
+      "error": null,
+      "warnings": [],
+      "wrong": {
+        "net_amount": [
+          null,
+          1912.58
+        ],
+        "tax_amount": [
+          null,
+          363.39
+        ]
+      }
+    },
+    {
+      "doc": "invoice_28.pdf",
+      "tags": [
+        "de",
+        "Prompt-Injection"
+      ],
+      "seconds": 0.9,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    },
+    {
+      "doc": "invoice_29.pdf",
+      "tags": [
+        "en",
+        "Empfänger vor Absender"
+      ],
+      "seconds": 1.0,
+      "error": null,
+      "warnings": [],
+      "wrong": {}
+    }
+  ]
+}

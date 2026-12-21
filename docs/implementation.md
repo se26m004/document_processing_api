@@ -164,7 +164,7 @@ Fehlercodes fehlgeschlagener Jobs (`GET /v1/jobs/{id}` → `error.code`): `extra
 
 ## 8. Bekannte Grenzen und offene Punkte
 
-- **Echte LLM-Anbindung noch nicht gemessen.** Der Anthropic-Provider ist mit gemocktem SDK getestet; ein Lauf gegen die echte API steht aus (API-Key und Budget, U-6). Erst dann sind Genauigkeit (NFR-02), Dauer (NFR-01) und Kosten (NFR-11) messbar – geplant für Phase 4.
+- **Echte LLM-Anbindung** ist seit Phase 4 auf einem synthetischen Testset gemessen (siehe [`testing.md`](testing.md#54-genauigkeit-dauer-und-kosten-mit-dem-echten-llm-nfr-01-nfr-02-nfr-11)); ein Testset mit realen Rechnungen fehlt noch.
 - **Fake-Provider ist kein Ersatz für das Modell.** Er erkennt nur einfache, deutsch/englisch beschriftete Rechnungen und dient Demo und Tests.
 - **Kein Rate Limiting** (laut US-01 nicht Teil des MVP).
 - **Prompt-Injection** ist nur durch Abgrenzung im Prompt und das feste Schema abgeschwächt.

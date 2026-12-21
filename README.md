@@ -192,7 +192,8 @@ app/
 ├── worker.py          # Celery-Worker
 ├── models.py, db.py   # Datenmodell (SQLAlchemy)
 └── auth.py, errors.py, middleware.py, config.py, storage.py
-scripts/               # API-Keys verwalten, Beispielrechnung erzeugen
+scripts/               # API-Keys, Beispielrechnung, Testset und Genauigkeitsmessung
+testset/               # 30 synthetische Rechnungen, Ground Truth, Messergebnisse
 tests/                 # pytest: Unit- und API-Tests
 └── integration/       # Integrationstests (echte Celery-Task, eager)
 ```

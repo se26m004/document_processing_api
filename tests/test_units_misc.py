@@ -85,3 +85,14 @@ def test_worker_startup_expires_only_stale_processing_jobs():
         assert (session.get(Job, stale).status, session.get(Job, stale).error_code) == ("failed", "timeout")
         assert session.get(Job, fresh).status == "processing"
         assert session.get(Job, done).status == "done"
+
+
+def test_factory_passes_api_key_from_settings(settings, monkeypatch):
+    # B-09: Key stand nur in .env (Settings), das SDK las aber nur die Umgebungsvariable.
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    settings.llm_provider, settings.anthropic_api_key = "anthropic", "sk-test-from-settings"
+    try:
+        client = get_llm_client()
+    finally:
+        settings.anthropic_api_key = None
+    assert client._client.api_key == "sk-test-from-settings"

@@ -52,7 +52,7 @@
 
 ## 3. Behobene Fehler
 
-Für jeden Fehler gibt es einen Regressionstest. Bis auf B-03 und B-04 schlagen diese Tests gegen den Code aus Phase 3 nachweislich fehl.
+Für B-01 bis B-09 gibt es einen Regressionstest; B-10 wird über den Testset-Lauf geprüft. Bis auf B-03 und B-04 schlagen diese Tests gegen den Code aus Phase 3 nachweislich fehl.
 
 ### B-01 – NaN/Infinity als Betrag führt zum Absturz (eigene Analyse)
 - **Symptom:** Liefert das LLM `"net_amount": NaN`, endet der Job mit `internal_error`. Mit `Infinity` wird er `done`, aber das gespeicherte Ergebnis ist kein gültiges JSON (`inf`).
@@ -93,6 +93,15 @@ Für jeden Fehler gibt es einen Regressionstest. Bis auf B-03 und B-04 schlagen 
 ### B-08 – `model_version` nennt das angefragte statt des antwortenden Modells (R-07)
 - **Fix:** Das Modell wird aus `response.model` übernommen, sonst das konfigurierte.
 - **Test:** `test_anthropic_provider::test_model_version_records_model_that_actually_answered`.
+
+### B-09 – API-Key aus `.env` erreicht das SDK nicht (Lauf gegen das echte LLM)
+- **Symptom:** Lokaler Start außerhalb von Docker, Key in `.env` → `TypeError: Could not resolve authentication method`.
+- **Ursache:** `pydantic-settings` liest `.env` nur in das `Settings`-Objekt, nicht in die Umgebungsvariablen. Das Anthropic-SDK sucht den Key aber nur in `ANTHROPIC_API_KEY` der Umgebung. Im Docker-Stack fiel das nicht auf, weil Compose `env_file` als Umgebungsvariablen setzt. Alle Tests mocken den SDK-Client und konnten den Fehler deshalb nicht sehen.
+- **Fix:** `Settings.anthropic_api_key` wird von der Factory explizit an den Client übergeben.
+- **Test:** `test_units_misc::test_factory_passes_api_key_from_settings`.
+
+### B-10 – Modell errechnet Netto und Steuer, die nicht auf der Rechnung stehen (Lauf gegen das echte LLM)
+- Details in [`testing.md`](testing.md#54-genauigkeit-dauer-und-kosten-mit-dem-echten-llm-nfr-01-nfr-02-nfr-11). Behoben durch eine ausdrückliche Prompt-Regel (`invoice-v3`), geprüft durch den erneuten Lauf über alle 30 Rechnungen.
 
 ## 4. Lehren aus dem AI-Review
 

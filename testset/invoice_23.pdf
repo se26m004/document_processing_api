@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 514 >>
+stream
+BT /F1 11 Tf 14 TL 60 780 Td (Greenfield Supplies Ltd) Tj T* (4 Mill Lane, Leeds LS1 4AB) Tj T* () Tj T* (Kunde: Beispiel Handels GmbH) Tj T* (Ringstrasse 99, 1010 Wien) Tj T* () Tj T* (INVOICE) Tj T* (Invoice date: March 22, 2026) Tj T* (Due date: 2026-03-23) Tj T* () Tj T* (Hardware    2,766.48 EUR) Tj T* (Wartung    710.25 EUR) Tj T* (Support    797.64 EUR) Tj T* () Tj T* (Subtotal: 4,274.37 EUR) Tj T* (VAT 7.7 %: 329.13 EUR) Tj T* (Total due: 4,603.50 EUR) Tj T* () Tj T* (Payable within 30 days.) Tj T* ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000806 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+876
+%%EOF
