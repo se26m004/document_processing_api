@@ -16,7 +16,7 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       # Tests laufen mit SQLite und gemocktem LLM, ohne API-Key und ohne Docker.
-      - run: python -m pytest -v
+      - run: python -m pytest -v --cov=app --cov=scripts --cov-branch --cov-report=term-missing --cov-fail-under=90
 
   docker:
     runs-on: ubuntu-latest

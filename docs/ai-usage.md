@@ -250,3 +250,37 @@ Jede Bibliothek wurde vor der Aufnahme geprüft, ob sie durch die Architektur ge
 3. **Was hat geholfen?** Kleine Schritte mit sofortiger Ausführung, Randfälle gezielt durchspielen statt nur den Normalfall, und der Docker-Stack als zweite Umgebung neben der lokalen venv. Bei Fehlern zuerst nach der Ursache fragen statt nach einem Fix.
 4. **Grenzen:** Generierte Tests können grün sein, ohne etwas zu beweisen (P3-A6). Eine Gegenprobe mit absichtlich entferntem Schutz ist ein einfacher Weg, das zu prüfen.
 5. **Offen für Phase 4:** Lauf gegen die echte LLM-API mit Testset (Genauigkeit, Dauer, Kosten), Prompt-Injection-Test mit präpariertem Dokument, Integrationstests gegen PostgreSQL.
+
+## Phase 4 – Testen und Qualitätssicherung
+
+Details: [`testing.md`](testing.md) (Strategie, Metriken) und [`review.md`](review.md) (Code-Review, Fehler).
+
+### P4.1 KI-Anwendungsfälle im Überblick
+
+| Nr. | Anwendung | Werkzeug | Ergebnis |
+|-|-|-|-|
+| P4-A1 | **Testfallgenerierung:** Lücken aus Anforderungen und Coverage-Bericht ableiten, Tests schreiben | Claude Code (Hauptsitzung) | 60 neue Testfälle (42 → 102), 4 Integrationstests |
+| P4-A2 | **Edge-Case-Analyse:** Extraktion und Fake-Provider gezielt mit ungewöhnlichen Eingaben ausführen | Claude Code (Hauptsitzung) | 2 Fehler gefunden (B-01, B-02) |
+| P4-A3 | **Systematisches Code-Review** in 5 Kategorien | Claude-Subagent (frische Sitzung, nur Lesezugriff) | 16 Befunde + 11 Testvorschläge, Bewertung in `review.md` |
+| P4-A4 | **Mutationstest** zur Prüfung der Assertions | Claude Code (Skript) | 2 von 14 Mutanten überlebten → 2 Tests ergänzt |
+
+### P4.2 Fehlerhafte oder unvollständige KI-Ergebnisse
+
+| # | KI-Ergebnis | Problem | Wie erkannt | Konsequenz |
+|-|-|-|-|-|
+| F1 | Review R-02: Startup-Aufräumen findet auf SQLite nie etwas | **Falsch** | Reproduktionsskript (`expired: 1`) | Verworfen; Regressionstest statt „Fix“ |
+| F2 | Review R-05: 1 GB Body trotz kleinem `Content-Length` | **Falsch** (HTTP/h11 erzwingt die Länge) | Fachwissen, Abgleich mit vorhandener 411-Prüfung | Verworfen, kein unnötiger ASGI-Umbau |
+| F3 | Review R-16: Fundstelle `manage_keys.py:1091` | **Halluzinierte Zeilennummer** (Datei hat 64 Zeilen) | Fundstelle nachgeschlagen | Inhalt bewertet, Fundstelle ignoriert |
+| F4 | Review: „Test für doppeltes Löschen fehlt“ | **Falsch**, Test existierte seit Phase 3 | Abgleich mit `tests/` | Nicht doppelt angelegt |
+| F5 | Review R-13/R-14 | **Unvollständig:** richtige Stellen, aber die eigentlichen Fehler (NaN/Infinity, Subtotal) nicht erkannt | Eigene Ausführung mit Grenzwerten | B-01, B-02 behoben |
+| F6 | Generierter Test `test_non_numeric_content_length` mit `assert status in {400, 413}` | **Schwache Assertion:** übernahm das vorhandene Verhalten, statt das richtige (400) zu fordern | Eigenes Review der generierten Tests | Assertion verschärft → deckte B-06 auf, Code korrigiert (nicht der Test) |
+| F7 | Generierter Test für Queue-Ausfall prüfte „Ablage leer“ | **Falsche Annahme:** Das Verzeichnis wird von allen Tests geteilt, der Test schlug wegen anderer Tests fehl | Testlauf | Vorher-/Nachher-Vergleich der Dateien |
+| F8 | Generierter Test für verschlüsselte PDFs mit AES | Brauchte das nicht installierte Paket `cryptography`, wäre also nur auf manchen Rechnern lauffähig | Testlauf | RC4 (ohne Zusatzpaket) |
+| F9 | 413-Test aus Phase 3 | **Grün aus falschem Grund:** Die zweite Prüfung sprang ein, die Middleware war wirkungslos testbar | Mutationstest M-13 | Gezielter Test mit kleinem Body und großem Header |
+
+### P4.3 Reflexion
+
+1. **Unabhängigkeit ist nötig, reicht aber nicht.** Das Review in einer frischen Sitzung fand echte Fehler (Wettlauf, blockierender Endpunkt), die beim Generieren übersehen wurden. Die zwei folgenreichsten Fehler fand es nicht. Diese fand erst das tatsächliche Ausführen mit ungewöhnlichen Eingaben.
+2. **Generierte Tests bestätigen gern den Ist-Zustand** (F6). Bei jeder Assertion half die Frage: Steht der erwartete Wert in der Anforderung oder nur im Code?
+3. **Coverage hätte keinen der Fehler gezeigt.** Alle lagen in bereits ausgeführten Zeilen. Der Mutationstest war die wirksamere Kontrolle der Testqualität.
+4. **Gegenprobe:** Neue Regressionstests gegen den alten Code laufen lassen (10 schlagen fehl). Damit ist belegt, dass die Tests die Fehler erkennen und nicht nur nachträglich grün sind.

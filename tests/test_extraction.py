@@ -115,3 +115,30 @@ def test_missing_invoice_number_is_null_not_invented():
 
 def test_model_and_prompt_version_are_recorded():
     assert extract_invoice("text", ScriptedLLM(amounts(1, 1, 2))).model_version == "scripted+invoice-v2"
+
+
+@pytest.mark.parametrize("bad", ["NaN", "Infinity", "-Infinity"])
+def test_non_finite_amounts_are_rejected(bad):
+    # B-01: vorher akzeptiert → Decimal("NaN") in check_sums → InvalidOperation → internal_error
+    raw = amounts(1, 1, 2).replace('"net_amount": 1', f'"net_amount": {bad}')
+    with pytest.raises(ExtractionError) as exc:
+        extract_invoice("text", ScriptedLLM(raw, raw))
+    assert exc.value.code == "extraction_invalid"
+
+
+@pytest.mark.parametrize(("gross", "expected"), [(3.01, []), (3.02, ["sum_mismatch"]), (2.99, []), (2.98, ["sum_mismatch"])])
+def test_sum_tolerance_boundary_is_inclusive(gross, expected):
+    # |1 + 2 - gross| <= 0,01 ist noch ok (US-04 AK2: "Toleranz 0,01")
+    assert extract_invoice("text", ScriptedLLM(amounts(1.0, 2.0, gross))).warnings == expected
+
+
+def test_invalid_date_is_rejected():
+    raw = amounts(1, 1, 2).replace("2026-01-01", "2026-02-31")
+    with pytest.raises(ExtractionError):
+        extract_invoice("text", ScriptedLLM(raw, raw))
+
+
+def test_extra_fields_from_llm_are_rejected():
+    raw = json.dumps({**json.loads(amounts(1, 1, 2)), "iban": "AT00"})
+    with pytest.raises(ExtractionError):
+        extract_invoice("text", ScriptedLLM(raw, raw))

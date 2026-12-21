@@ -33,4 +33,9 @@ class AnthropicLLMClient(LLMClient):
             raise LLMRefusedError("model refused the request")
         if response.stop_reason == "max_tokens":
             raise LLMUnavailableError("response truncated (max_tokens)")
-        return next(block.text for block in response.content if block.type == "text")
+        # Mit dem Server-Fallback kann ein anderes Modell geantwortet haben: das tatsächliche festhalten (B-08).
+        self.model_version = getattr(response, "model", None) or self._model
+        text = next((block.text for block in response.content if block.type == "text"), None)
+        if text is None:  # sonst StopIteration → internal_error (B-07)
+            raise LLMUnavailableError("response without text block")
+        return text

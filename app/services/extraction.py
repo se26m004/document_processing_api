@@ -22,7 +22,8 @@ MAX_CORRECTIONS = 1  # FR-08
 # Pflichtfelder müssen im Ergebnis vorhanden sein, dürfen aber null sein.
 # Bewusst kein Docstring: Er würde als "description" im Schema an das LLM gehen.
 class InvoiceFields(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    # allow_inf_nan=False: NaN/Infinity sind gültiges JSON für pydantic, aber keine Beträge (B-01).
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     invoice_number: str | None
     invoice_date: date | None

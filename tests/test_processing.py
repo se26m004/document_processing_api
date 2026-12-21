@@ -160,3 +160,47 @@ def test_document_text_is_not_logged(client, auth, caplog):
     marker = "GEHEIM-MARKER-4711"
     upload(client, auth, build_pdf([SAMPLE_INVOICE + [marker]]))
     assert marker not in caplog.text
+
+
+def test_timeout_check_does_not_overwrite_job_finished_meanwhile(client, auth, worker, invoice_pdf):
+    # B-05: Statusabfrage hat den Job noch als "processing" geladen, der Worker setzt parallel "done".
+    worker.auto_run = False
+    ids = _upload_ok(client, auth, invoice_pdf)
+    with SessionLocal() as session:
+        job = session.get(Job, ids["job_id"])
+        job.status = "processing"
+        job.started_at = utcnow() - timedelta(seconds=121)
+        session.commit()
+
+    with SessionLocal() as polling_session:
+        stale_view = polling_session.get(Job, ids["job_id"])
+        assert stale_view.status == "processing"
+        with SessionLocal() as worker_session:  # Worker wird fertig
+            worker_session.get(Job, ids["job_id"]).status = "done"
+            worker_session.commit()
+        processing.expire_if_stale(polling_session, stale_view)
+        assert stale_view.status == "done"
+
+    with SessionLocal() as session:
+        assert session.get(Job, ids["job_id"]).status == "done"
+
+
+def test_late_result_after_timeout_is_discarded(client, auth, worker, invoice_pdf):
+    # Mutationstest M-08: Job läuft in den Timeout, der Worker liefert danach noch ein Ergebnis.
+    worker.auto_run = False
+    ids = _upload_ok(client, auth, invoice_pdf)
+    real_extract = processing.extract_invoice
+
+    def time_out_while_processing(text, llm):
+        with SessionLocal() as session:
+            job = session.get(Job, ids["job_id"])
+            job.status, job.error_code = "failed", "timeout"
+            session.commit()
+        return real_extract(text, llm)
+
+    with mock.patch.object(processing, "extract_invoice", side_effect=time_out_while_processing):
+        worker.run(ids["job_id"])
+
+    assert client.get(f"/v1/jobs/{ids['job_id']}", headers=auth).json()["error"]["code"] == "timeout"
+    with SessionLocal() as session:
+        assert session.query(ExtractionResult).count() == 0

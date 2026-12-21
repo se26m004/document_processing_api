@@ -98,11 +98,18 @@ def expire_if_stale(session: Session, job: Job) -> None:
     if job.status != JobStatus.PROCESSING or job.started_at is None:
         return
     limit = timedelta(seconds=get_settings().job_timeout_seconds)
-    if utcnow() - _as_utc(job.started_at) > limit:
-        job.status = JobStatus.FAILED
-        job.error_code = "timeout"
-        job.finished_at = utcnow()
-        session.commit()
+    if utcnow() - _as_utc(job.started_at) <= limit:
+        return
+    # Bedingtes UPDATE statt Überschreiben: Hat der Worker inzwischen "done" gesetzt,
+    # darf der Timeout das fertige Ergebnis nicht verdrängen (B-05).
+    updated = session.execute(
+        update(Job)
+        .where(Job.id == job.id, Job.status == JobStatus.PROCESSING)
+        .values(status=JobStatus.FAILED, error_code="timeout", finished_at=utcnow())
+    ).rowcount
+    session.commit()
+    session.refresh(job)
+    if updated:
         logger.warning("job expired job_id=%s code=timeout", job.id)
 
 

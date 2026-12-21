@@ -1,6 +1,7 @@
 from collections.abc import Callable
 
 from fastapi import APIRouter, Depends, File, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.auth import require_api_key
@@ -42,8 +43,11 @@ async def upload_document(
         raise ApiError(400, "missing_file", "The multipart field 'file' is required.")
 
     data = await _read_limited(file, settings.max_upload_bytes)
-    page_count = validate_pdf(data, settings.max_pages)
-    job = documents.create_document(session, api_key, file.filename or "document.pdf", data, page_count, enqueue)
+    # PDF-Parsing und DB-Zugriff sind synchron: im Threadpool ausführen, sonst blockiert der Event-Loop (B-04).
+    page_count = await run_in_threadpool(validate_pdf, data, settings.max_pages)
+    job = await run_in_threadpool(
+        documents.create_document, session, api_key, file.filename or "document.pdf", data, page_count, enqueue
+    )
     return UploadResponse(document_id=job.document_id, job_id=job.id, status=job.status)
 
 

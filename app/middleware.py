@@ -25,7 +25,10 @@ class UploadSizeLimitMiddleware:
             if length is None:
                 response = error_response(411, "length_required", "Content-Length header is required.")
                 return await response(scope, receive, send)
-            if not length.isdigit() or int(length) > self.max_body:
+            if not length.isdigit():
+                response = error_response(400, "invalid_request", "Content-Length header is malformed.")
+                return await response(scope, receive, send)
+            if int(length) > self.max_body:
                 limit_mb = (self.max_body - MULTIPART_OVERHEAD) // (1024 * 1024)
                 response = error_response(413, "file_too_large", f"The file exceeds the limit of {limit_mb} MB.")
                 return await response(scope, receive, send)

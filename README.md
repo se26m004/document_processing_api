@@ -172,7 +172,14 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-Die Tests laufen mit SQLite und gemocktem LLM, ohne Docker und ohne API-Key. Dieselben Tests laufen in GitHub Actions bei jedem Push (`.github/workflows/ci.yml`).
+Die Tests laufen mit SQLite und gemocktem LLM, ohne Docker und ohne API-Key. Dieselben Tests laufen in GitHub Actions bei jedem Push (`.github/workflows/ci.yml`), inklusive Coverage-Messung (Mindestwert 90 %).
+
+```bash
+python -m pytest -m integration                                      # nur Integrationstests
+python -m pytest --cov=app --cov=scripts --cov-branch --cov-report=term-missing
+```
+
+Teststrategie, Rückverfolgbarkeit und Metriken: [`docs/testing.md`](docs/testing.md) · AI-Code-Review und behobene Fehler: [`docs/review.md`](docs/review.md)
 
 ### Projektstruktur
 
@@ -186,7 +193,8 @@ app/
 ├── models.py, db.py   # Datenmodell (SQLAlchemy)
 └── auth.py, errors.py, middleware.py, config.py, storage.py
 scripts/               # API-Keys verwalten, Beispielrechnung erzeugen
-tests/                 # pytest
+tests/                 # pytest: Unit- und API-Tests
+└── integration/       # Integrationstests (echte Celery-Task, eager)
 ```
 
 ## Dokumentation
@@ -196,6 +204,8 @@ tests/                 # pytest
 | [`docs/requirements.md`](docs/requirements.md) | User Stories mit Akzeptanzkriterien, funktionale und nichtfunktionale Anforderungen, Priorisierung, Abhängigkeiten, Konsistenzprüfung |
 | [`docs/mvp.md`](docs/mvp.md) | MVP-Anwendungsfall, enthaltene und ausgeschlossene Funktionen, Erfolgskriterien |
 | [`docs/architecture.md`](docs/architecture.md) | Architekturüberblick, Variantenvergleich, Technologieentscheidungen, Datenmodell, API-Design und AI-Review |
+| [`docs/testing.md`](docs/testing.md) | Teststrategie, Rückverfolgbarkeit Anforderung → Test, Coverage, Mutationstest (Phase 4) |
+| [`docs/review.md`](docs/review.md) | Systematisches AI-Code-Review, Bewertung der Befunde, behobene Fehler (Phase 4) |
 | [`docs/hosting.md`](docs/hosting.md) | Hosting-Alternativen, Kostenvergleich und Handlungsempfehlung |
 | [`docs/adr/ADR-001-modular-monolith.md`](docs/adr/ADR-001-modular-monolith.md) | ADR zur Entscheidung für den modularen Monolith |
 | [`docs/adr/ADR-002-postgres-redis.md`](docs/adr/ADR-002-postgres-redis.md) | ADR zur Auswahl von PostgreSQL und Redis |

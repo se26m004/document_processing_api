@@ -14,7 +14,7 @@ Umgesetzt ist der MVP aus [`mvp.md`](mvp.md) auf Basis der Architektur aus [`arc
 | PDF | pypdf | Seitenzahl, Verschlüsselung, Textextraktion |
 | LLM | Anthropic SDK hinter eigener Schnittstelle | Extraktion der Rechnungsfelder als JSON |
 
-Laufzeit: 11 direkte Abhängigkeiten, alle gepinnt in `requirements.txt`. Für Tests kommen nur `pytest` und `httpx` dazu.
+Laufzeit: 11 direkte Abhängigkeiten, alle gepinnt in `requirements.txt`. Für Tests kommen nur `pytest`, `httpx` und `pytest-cov` dazu.
 
 ## 2. Ablauf einer Anfrage
 
@@ -168,4 +168,4 @@ Fehlercodes fehlgeschlagener Jobs (`GET /v1/jobs/{id}` → `error.code`): `extra
 - **Fake-Provider ist kein Ersatz für das Modell.** Er erkennt nur einfache, deutsch/englisch beschriftete Rechnungen und dient Demo und Tests.
 - **Kein Rate Limiting** (laut US-01 nicht Teil des MVP).
 - **Prompt-Injection** ist nur durch Abgrenzung im Prompt und das feste Schema abgeschwächt.
-- **Tests laufen mit SQLite**, Produktion mit PostgreSQL. Der komplette Ablauf wurde zusätzlich manuell im Compose-Stack mit PostgreSQL geprüft; Integrationstests gegen PostgreSQL folgen in Phase 4.
+- **Tests laufen mit SQLite**, Produktion mit PostgreSQL. Der komplette Ablauf wurde zusätzlich manuell im Compose-Stack mit PostgreSQL geprüft; Integrationstests gegen PostgreSQL sind auch nach Phase 4 offen (siehe [`testing.md`](testing.md#6-offene-punkte-und-grenzen)).
