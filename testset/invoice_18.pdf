@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 611 >>
+stream
+BT /F1 11 Tf 14 TL 60 780 Td (Nordlicht Software AG) Tj T* (Hafenstrasse 12, 20457 Hamburg) Tj T* () Tj T* (Kunde: Beispiel Handels GmbH) Tj T* (Ringstrasse 99, 1010 Wien) Tj T* () Tj T* (RECHNUNG) Tj T* (Rechnungsnummer: R002582) Tj T* (Rechnungsdatum: 20.06.2026) Tj T* (Lieferdatum: 21.06.2026) Tj T* () Tj T* (Consulting    3.444,15 EUR) Tj T* (Support    3.864,72 EUR) Tj T* (Beratung    3.408,15 EUR) Tj T* (Consulting    2.412,64 EUR) Tj T* () Tj T* (Nettobetrag: 13.129,66 EUR) Tj T* (USt 7.7 %: 1.010,98 EUR) Tj T* (Gesamtbetrag: 14.140,64 EUR) Tj T* () Tj T* (Zahlbar innerhalb von 14 Tagen.) Tj T* ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000903 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+973
+%%EOF

@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     llm_provider: str = "fake"
     llm_model: str = "claude-opus-5-5"
     llm_timeout_seconds: float = 60.0
+    # Wird an das SDK übergeben, damit der Key auch aus .env wirkt (nicht nur aus der Umgebung), B-09.
+    anthropic_api_key: str | None = None
 
     max_upload_bytes: int = 10 * 1024 * 1024
     max_pages: int = 5

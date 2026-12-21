@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 472 >>
+stream
+BT /F1 11 Tf 14 TL 60 780 Td (ACME Ltd) Tj T* (12 King Street, London EC2V 8AU) Tj T* () Tj T* (Kunde: Beispiel Handels GmbH) Tj T* (Ringstrasse 99, 1010 Wien) Tj T* () Tj T* (INVOICE) Tj T* (Invoice No.: RE-2026-3697) Tj T* (Invoice date: 2026-03-17) Tj T* (Due date: 2026-03-18) Tj T* () Tj T* (Wartung    3,555.75 USD) Tj T* () Tj T* (Subtotal: 3,555.75 USD) Tj T* (VAT 19 %: 675.59 USD) Tj T* (Total due: 4,231.34 USD) Tj T* () Tj T* (Payable within 30 days.) Tj T* ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000764 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+834
+%%EOF

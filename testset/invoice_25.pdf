@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 479 >>
+stream
+BT /F1 11 Tf 14 TL 60 780 Td (Kunde: Beispiel Handels GmbH) Tj T* (Ringstrasse 99, 1010 Wien) Tj T* () Tj T* (Alpen Consulting KG) Tj T* (Bahnhofplatz 3, 6020 Innsbruck) Tj T* () Tj T* (INVOICE) Tj T* (Invoice No.: 2026/1552) Tj T* (Invoice date: 2026-08-28) Tj T* (Due date: 2026-08-02) Tj T* () Tj T* (Consulting    1,284.94 EUR) Tj T* () Tj T* (Subtotal: 1,284.94 EUR) Tj T* (VAT 0 %: 0.00 EUR) Tj T* (Total due: 1,284.94 EUR) Tj T* () Tj T* (Payable within 30 days.) Tj T* ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000771 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+841
+%%EOF

@@ -14,7 +14,7 @@ _LABELS = {
     "invoice_date": r"(?:Rechnungsdatum|Datum|Invoice Date|Date)\s*:?\s*([0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}|[0-9]{4}-[0-9]{2}-[0-9]{2})",
     "net_amount": r"(?:Nettobetrag|Netto|Net amount|Subtotal)\s*:?\s*([0-9][0-9.,]*)",
     "tax_amount": r"(?:USt|MwSt|VAT|Tax)[^0-9\n]*(?:[0-9]+\s*%)?\s*:?\s*([0-9][0-9.,]*)",
-    "gross_amount": r"(?:Gesamtbetrag|Bruttobetrag|Total|Gesamt)\s*:?\s*([0-9][0-9.,]*)",
+    "gross_amount": r"(?:Gesamtbetrag|Bruttobetrag|(?<!Sub)Total|Gesamt)\s*:?\s*([0-9][0-9.,]*)",
 }
 _CURRENCIES = {"EUR": "EUR", "€": "EUR", "USD": "USD", "$": "USD", "CHF": "CHF", "GBP": "GBP"}
 
@@ -53,7 +53,7 @@ class FakeLLMClient(LLMClient):
             else:
                 fields[name] = value
 
-        document_lines = [line.strip() for line in text.split("<document>")[-1].splitlines() if line.strip()]
+        document_lines = [line.strip() for line in text.split("<document>")[-1].split("</document>")[0].splitlines() if line.strip()]
         fields["supplier"] = document_lines[0] if document_lines else None
         fields["currency"] = next((code for token, code in _CURRENCIES.items() if token in text), None)
         return json.dumps(fields)

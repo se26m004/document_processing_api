@@ -1,7 +1,6 @@
 import io
 
 from pypdf import PdfReader
-from pypdf.errors import PdfReadError
 
 PDF_MAGIC = b"%PDF-"
 
@@ -22,12 +21,17 @@ def _open(data: bytes) -> PdfReader:
             raise DocumentError("unreadable_document", "Password-protected PDFs are not supported.")
         _ = len(reader.pages)  # erzwingt das Parsen der Seitenstruktur
         return reader
-    except (PdfReadError, ValueError, KeyError, TypeError) as exc:
+    except DocumentError:
+        raise
+    except Exception as exc:  # pypdf wirft bei kaputten Dateien sehr unterschiedliche Fehler (B-03)
         raise DocumentError("unreadable_document", "The uploaded file could not be read as a valid PDF.") from exc
 
 
 def _text_of(reader: PdfReader) -> str:
-    return "\n".join((page.extract_text() or "") for page in reader.pages).strip()
+    try:
+        return "\n".join((page.extract_text() or "") for page in reader.pages).strip()
+    except Exception as exc:
+        raise DocumentError("unreadable_document", "The text of the PDF could not be extracted.") from exc
 
 
 def extract_text(data: bytes) -> str:

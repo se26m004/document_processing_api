@@ -7,10 +7,10 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 
 class AnthropicLLMClient(LLMClient):
-    def __init__(self, model: str, timeout_seconds: float):
-        # Der API-Key kommt aus ANTHROPIC_API_KEY (Umgebung), nicht aus dem Code.
+    def __init__(self, model: str, timeout_seconds: float, api_key: str | None = None):
+        # Der API-Key kommt aus ANTHROPIC_API_KEY (.env oder Umgebung), nie aus dem Code.
         # Wiederholungen steuert der Extraktionsservice selbst, daher max_retries=0.
-        self._client = anthropic.Anthropic(timeout=timeout_seconds, max_retries=0)
+        self._client = anthropic.Anthropic(api_key=api_key, timeout=timeout_seconds, max_retries=0)
         self._model = model
         self.model_version = model
 
@@ -33,4 +33,10 @@ class AnthropicLLMClient(LLMClient):
             raise LLMRefusedError("model refused the request")
         if response.stop_reason == "max_tokens":
             raise LLMUnavailableError("response truncated (max_tokens)")
-        return next(block.text for block in response.content if block.type == "text")
+        # Mit dem Server-Fallback kann ein anderes Modell geantwortet haben: das tatsächliche festhalten (B-08).
+        self.model_version = getattr(response, "model", None) or self._model
+        self.last_usage = getattr(response, "usage", None)  # für die Kostenmessung (NFR-11)
+        text = next((block.text for block in response.content if block.type == "text"), None)
+        if text is None:  # sonst StopIteration → internal_error (B-07)
+            raise LLMUnavailableError("response without text block")
+        return text
